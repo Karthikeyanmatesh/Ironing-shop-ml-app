@@ -11,8 +11,10 @@ from datetime import datetime, timedelta
 
 app = Flask(__name__)
 
-app.secret_key = "ef71c93f0d5d823e45d099bcc8ac287234b3950d62d40cfd370fd48e9a97bbce"
 
+app.secret_key = os.getenv("SECRET_KEY")
+if not app.secret_key:
+    raise RuntimeError("SECRET_KEY is missing. Add it to your .env file.")
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=7)
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
