@@ -115,9 +115,9 @@ Employee opens the workload page
 
 ### Employee
 
-![Employee dashboard](screenshots/employeedashboard.png)
+![Employee dashboard](Screenshots/employeedashboard.png)
 
-![Tomorrow's workload forecast from the SARIMAX model](screenshots/workload.png)
+![Tomorrow's workload forecast from the SARIMAX model](Screenshots/workload.png)
 
 ## App features
 
