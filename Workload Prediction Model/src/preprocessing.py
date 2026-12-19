@@ -3,9 +3,9 @@ from sklearn.preprocessing import OneHotEncoder
 from statsmodels.tsa.stattools import adfuller
 from statsmodels.graphics.tsaplots import plot_acf, plot_pacf
 import matplotlib.pyplot as plt
-
-#Load the data 
-df=pd.read_csv("D:\Projects\Ironing shop app\Workload Prediction Model\data\daily_workload_dataset.csv")
+from pathlib import Path
+DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "daily_workload_dataset.csv"
+df = pd.read_csv(DATA_PATH)
 #convert the date object into data time
 df['Date']=pd.to_datetime(df['Date'])
 #Sort the date in ascending order 
