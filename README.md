@@ -1,4 +1,3 @@
-<img width="1453" height="838" alt="connection" src="https://github.com/user-attachments/assets/cc4c987c-4e4d-4dad-a9f9-c8ac0a5412b9" /># Ironing Shop App: ready-time and workload prediction
 
 A Flask web app for a small ironing and laundry shop, built around two machine-learning models:
 
