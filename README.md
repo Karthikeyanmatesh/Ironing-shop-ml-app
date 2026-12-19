@@ -1,3 +1,4 @@
+# Ironing Shop App: ready-time and workload prediction
 
 A Flask web app for a small ironing and laundry shop, built around two machine-learning models:
 
@@ -94,6 +95,30 @@ Employee opens the workload page
    -> workload model returns tomorrow's expected orders
 ```
 
+## App screenshots
+
+### Customer
+
+![Welcome page](screenshots/welcome_page.png)
+
+![Customer login](screenshots/custlogin_page.png)
+
+![Customer dashboard](screenshots/custdashboard.png)
+
+![Connect to a shop](screenshots/connection.png)
+
+![Place an order](screenshots/orderpage.png)
+
+![Estimated ready time from the Random Forest model](screenshots/readytime_estimation.png)
+
+![My orders](screenshots/myorder.png)
+
+### Employee
+
+![Employee dashboard](screenshots/employeedashboard.png)
+
+![Tomorrow's workload forecast from the SARIMAX model](screenshots/workload.png)
+
 ## App features
 
 - **Customers:** register, connect to a shop with a QR code or employee code, place orders with a live price estimate, track progress, pay and view receipts.
@@ -149,20 +174,3 @@ Run the scripts from inside each model's `src` folder, for example `python train
 - The queue counts all employees together. This is correct for one employee and needs a per-employee filter for several.
 - The fixed drying allowance is the same for every order. After retraining on real ready times it can be dropped.
 - Payments are simulated. Connecting a real gateway means replacing the marked block in `customer_checkout()` in `app.py`.
-## App screenshots
-
-### Customer
-
-![Welcome page](screenshots/welcome_page.png)
-![Customer login](screenshots/custlogin_page.png)
-![Customer dashboard](screenshots/custdashboard.png)
-![Connect to a shop](screenshots/connection.png)
-![Place an order](screenshots/orderpage.png)
-![Estimated ready time from the Random Forest model](screenshots/readytime_estimation.png)
-![My orders](screenshots/myorder.png)
-
-### Employee
-
-![Employee dashboard](screenshots/employeedashboard.png)
-![Tomorrow's workload forecast from the SARIMAX model](screenshots/workload.png)
-
