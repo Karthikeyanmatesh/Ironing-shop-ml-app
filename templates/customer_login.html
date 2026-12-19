@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Customer log in{% endblock %}
+{% block page_class %}tiny{% endblock %}
+{% set back_url = "/" %}
+{% set back_label = "Back to home" %}
+{% block content %}
+<div class="card auth-card">
+    <h1>Welcome back</h1>
+    <p style="color:var(--muted)">Log in to your customer account.</p>
+    <form method="POST" action="/customer/login">
+        <label for="phone">Phone number</label>
+        <input id="phone" type="tel" name="phone" placeholder="Your phone number" autocomplete="tel" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" placeholder="Your password" autocomplete="current-password" required>
+        <button type="submit" class="btn block">Log in</button>
+    </form>
+    <div class="links">New here? <a href="/customer/register">Create an account</a></div>
+</div>
+{% endblock %}

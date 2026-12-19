@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Secure checkout{% endblock %}
+{% block page_class %}tiny{% endblock %}
+{% set back_url = "/customer/pay/" ~ order.order_id %}
+{% set back_label = "Change payment method" %}
+{% block content %}
+<div class="card">
+    <h1>Confirm payment</h1>
+    <div class="row"><span>Order</span><strong>#{{ order.order_id }}</strong></div>
+    <div class="row"><span>Method</span><strong>{{ order.payment_method }}</strong></div>
+    <div class="row total"><span>Total</span><span>₹{{ "%.2f"|format(order.amount) }}</span></div>
+
+    <div class="demo-note" style="margin-top:14px"><strong>Demo checkout.</strong> This stands in for the payment gateway. Nothing is charged, and no card or UPI details are collected.</div>
+
+    <form method="POST" action="/customer/pay/{{ order.order_id }}/checkout">
+        <button type="submit" name="result" value="success" class="btn block">Pay ₹{{ "%.2f"|format(order.amount) }}</button>
+        <button type="submit" name="result" value="cancel" class="btn secondary block" style="margin-top:10px">Cancel</button>
+    </form>
+</div>
+{% endblock %}

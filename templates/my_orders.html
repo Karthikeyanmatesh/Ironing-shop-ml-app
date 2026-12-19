@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}My orders{% endblock %}
+{% block page_class %}narrow{% endblock %}
+{% set back_url = "/customer/dashboard" %}
+{% set back_label = "Back to dashboard" %}
+{% block content %}
+<div class="page-head">
+    <h1>My orders</h1>
+    <p>Track your clothes and pay for your orders.</p>
+</div>
+
+{% if orders %}
+    {% for order in orders %}
+    {% set status = (order.order_status or '') | lower %}
+    {% set paid = order.payment_status == 'Paid' %}
+    <article class="ticket">
+        <div class="ticket-main">
+            <div class="ticket-top">
+                <h3 style="margin:0">{{ order.service_type }} · {{ order.total_clothes }} item{{ 's' if order.total_clothes != 1 }}</h3>
+                <span class="badge {{ 'ok' if status == 'completed' else 'info' }}">{{ order.order_status }}</span>
+            </div>
+
+            {% if status != 'completed' %}
+            {% set step = 1 if status == 'received' else 2 %}
+            <div class="steps" aria-label="Order progress">
+                <div class="step done"><div class="dot">{{ '✓' if step > 1 else '1' }}</div>Received</div>
+                <div class="step {{ 'done' if step >= 2 else '' }} {{ 'now' if step == 1 else '' }}"><div class="dot">{{ '✓' if step >= 2 else '2' }}</div>Processing</div>
+                <div class="step {{ 'now' if step == 2 else '' }}"><div class="dot">3</div>Ready</div>
+            </div>
+            {% else %}
+            <div class="steps" aria-label="Order progress">
+                <div class="step done"><div class="dot">✓</div>Received</div>
+                <div class="step done"><div class="dot">✓</div>Processing</div>
+                <div class="step done"><div class="dot">✓</div>Ready</div>
+            </div>
+            {% endif %}
+
+            <div class="ticket-facts">
+                <div class="kv"><small>{{ 'Ready since' if status == 'completed' else 'Estimated ready' }}</small><strong>{{ order.estimated_ready_time.strftime('%d %b %Y, %I:%M %p') if order.estimated_ready_time else 'Not available' }}</strong></div>
+                <div class="kv"><small>Payment</small>
+                    <strong><span class="badge {{ 'ok' if paid else 'pending' }}">{{ order.payment_status or 'Pending' }}</span></strong></div>
+                <div class="kv"><small>Method</small><strong>{{ order.payment_method or 'Not chosen' }}</strong></div>
+            </div>
+            {% if paid and order.paid_at %}<p class="hint">Paid on {{ order.paid_at.strftime('%d %b %Y, %I:%M %p') }}</p>{% endif %}
+        </div>
+        <div class="ticket-stub">
+            <small>Order</small>
+            <div class="ticket-no">#{{ order.order_id }}</div>
+            <div class="ticket-amount">{% if order.payment_amount is not none %}₹{{ "%.2f"|format(order.payment_amount) }}{% else %}—{% endif %}</div>
+            {% if paid %}
+                <a class="btn secondary small" href="/customer/receipt/{{ order.order_id }}" style="margin-top:8px">View receipt</a>
+            {% else %}
+                <a class="btn heat small" href="/customer/pay/{{ order.order_id }}" style="margin-top:8px">Pay now</a>
+            {% endif %}
+        </div>
+    </article>
+    {% endfor %}
+{% else %}
+    <div class="empty">
+        <h2>No orders yet</h2>
+        <p>When you place an order it shows up here with live progress.</p>
+        <a class="btn" href="/customer/order">Place your first order</a>
+    </div>
+{% endif %}
+{% endblock %}

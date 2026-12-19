@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Employee sign up{% endblock %}
+{% block page_class %}tiny{% endblock %}
+{% set back_url = "/employee/login" %}
+{% set back_label = "Back to log in" %}
+{% block content %}
+<div class="card auth-card">
+    <h1>Create your account</h1>
+    <p style="color:var(--muted)">Register as an employee.</p>
+    <form method="POST" action="/employee/register">
+        <label for="name">Full name</label>
+        <input id="name" type="text" name="name" placeholder="Your full name" autocomplete="name" required>
+        <label for="phone">Phone number</label>
+        <input id="phone" type="tel" name="phone" placeholder="Your phone number" autocomplete="tel" required>
+
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" placeholder="At least 8 characters" minlength="8" autocomplete="new-password" required>
+        <button type="submit" class="btn block">Create account</button>
+    </form>
+    <div class="links">Already registered? <a href="/employee/login">Log in</a></div>
+</div>
+{% endblock %}

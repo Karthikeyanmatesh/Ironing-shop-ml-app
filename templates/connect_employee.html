@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Connect to shop{% endblock %}
+{% block page_class %}tiny{% endblock %}
+{% set back_url = "/customer/connect-employee" %}
+{% set back_label = "Back" %}
+{% block content %}
+<div class="card">
+    <h1>Connect to this shop?</h1>
+    <div class="grid" style="margin:16px 0">
+        <div class="kv"><small>Employee</small><strong>{{ employee.name }}</strong></div>
+        <div class="kv"><small>Employee code</small><strong>{{ employee.employee_code }}</strong></div>
+    </div>
+    <form method="POST" action="/employee/connect/{{ employee.employee_code }}/confirm">
+        <button type="submit" class="btn block">Confirm connection</button>
+    </form>
+    <p class="links"><a href="/customer/dashboard">Cancel and go to dashboard</a></p>
+</div>
+{% endblock %}

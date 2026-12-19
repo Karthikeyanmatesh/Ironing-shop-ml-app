@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Manage prices{% endblock %}
+{% block page_class %}narrow{% endblock %}
+{% set back_url = "/employee/orders" %}
+{% set back_label = "Back to dashboard" %}
+{% block content %}
+<div class="page-head">
+    <h1>Service prices</h1>
+    <p>Customers see these prices when they order. Change a price and save.</p>
+</div>
+<form action="/employee/update-prices" method="POST">
+    <div class="table-wrap">
+        <table style="min-width:420px">
+            <thead><tr><th>Clothing</th><th>Service</th><th>Price (₹)</th></tr></thead>
+            <tbody>
+            {% for item in prices %}
+            <tr>
+                <td><strong>{{ item.item_name }}</strong></td>
+                <td><span class="badge">{{ item.service_type }}</span></td>
+                <td><input class="price-input" type="number" name="price_{{ item.item_name }}_{{ item.service_type }}"
+                    value="{{ item.price }}" min="0" step="0.01" aria-label="{{ item.item_name }} {{ item.service_type }} price" required></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="btn-row"><button type="submit" class="btn">Save prices</button><a href="/employee/orders" class="btn secondary">Cancel</a></div>
+</form>
+{% endblock %}

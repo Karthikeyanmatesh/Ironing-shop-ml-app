@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>Hello, {{ customer.name.split(' ')[0] }}</h1>
+    <p>Everything for your clothes is a tap away.</p>
+</div>
+
+{% if pending_payments is defined and pending_payments %}
+<div class="alert">
+    You have {{ pending_payments }} unpaid order{{ 's' if pending_payments != 1 }}.
+    <a href="/my-orders"><strong>Review and pay</strong></a>
+</div>
+{% endif %}
+
+{% if connected_employee is defined and not connected_employee %}
+<div class="alert">
+    You're not connected to a shop yet. <a href="/customer/connect-employee"><strong>Connect now</strong></a> to start ordering.
+</div>
+{% endif %}
+
+<div class="grid cols-3">
+    <a href="/customer/order" class="action-tile">
+        <div class="ico">🧺</div><h3>Place new order</h3>
+        <p>Pick a service, choose your clothes and see the price instantly.</p>
+    </a>
+    <a href="/my-orders" class="action-tile">
+        <div class="ico">📋</div><h3>My orders</h3>
+        <p>Track progress, see the ready time, pay and view receipts.</p>
+    </a>
+    <a href="/customer/connect-employee" class="action-tile">
+        <div class="ico">🔗</div><h3>Connect employee</h3>
+        <p>Link to your shop with a QR scan or employee code.</p>
+    </a>
+</div>
+
+<h2 class="section-label">My profile</h2>
+<div class="card">
+    <div class="grid cols-3">
+        <div class="kv"><small>Name</small><strong>{{ customer.name }}</strong></div>
+        <div class="kv"><small>Phone</small><strong>{{ customer.phone }}</strong></div>
+        <div class="kv"><small>Email</small><strong>{{ customer.email or "Not provided" }}</strong></div>
+    </div>
+    {% if connected_employee is defined and connected_employee %}
+    <div class="kv" style="margin-top:12px"><small>Connected shop</small>
+        <strong>{{ connected_employee.name }} <span class="badge ok">Connected</span></strong></div>
+    {% endif %}
+</div>
+{% endblock %}

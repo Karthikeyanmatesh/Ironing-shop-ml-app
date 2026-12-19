@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Connect employee{% endblock %}
+{% block page_class %}narrow{% endblock %}
+{% set back_url = "/customer/dashboard" %}
+{% set back_label = "Back to dashboard" %}
+{% block head %}<script src="https://unpkg.com/html5-qrcode"></script>{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>Connect to your shop</h1>
+    <p>Scan the employee's QR code, or type the employee code they gave you.</p>
+</div>
+<div class="card">
+    <h3>Enter employee code</h3>
+    <form method="POST" action="/customer/connect-employee">
+        <label for="employee_code">Employee code</label>
+        <input id="employee_code" type="text" name="employee_code" placeholder="For example EMP12345678" required>
+        <button type="submit" class="btn block">Continue</button>
+    </form>
+</div>
+<div class="divider">or</div>
+<div class="card">
+    <h3>Scan QR code</h3>
+    <p style="color:var(--muted)">Allow camera access, then point your camera at the employee's QR code.</p>
+    <button type="button" class="btn secondary" onclick="startScanner()">Start scanner</button>
+    <div id="reader"></div>
+    <button type="button" class="btn secondary small" id="stopButton" onclick="stopScanner()" style="display:none;margin-top:10px">Stop scanner</button>
+    <p id="scanMessage" class="hint" role="status"></p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+
+    let html5QrCode = null;
+    let scannerRunning = false;
+
+    async function startScanner() {
+
+        const message = document.getElementById("scanMessage");
+
+        message.textContent = "";
+
+        if (typeof Html5Qrcode === "undefined") {
+            message.textContent = "QR scanner library could not be loaded.";
+            return;
+        }
+
+        try {
+
+            if (!html5QrCode) {
+                html5QrCode = new Html5Qrcode("reader");
+            }
+
+            await html5QrCode.start(
+                { facingMode: "environment" },
+                {
+                    fps: 10,
+                    qrbox: { width: 220, height: 220 }
+                },
+                async (decodedText) => {
+
+                    let employeeCode = null;
+
+                    try {
+                        const scannedURL = new URL(decodedText);
+
+                        const match = scannedURL.pathname.match(
+                            /^\/employee\/connect\/(EMP[A-F0-9]{8})\/?$/
+                        );
+
+                        if (match) {
+                            employeeCode = match[1];
+                        }
+
+                    } catch (error) {
+                        // Scanned value may be an employee code directly.
+                        if (/^EMP[A-F0-9]{8}$/.test(decodedText)) {
+                            employeeCode = decodedText;
+                        }
+                    }
+
+                    if (!employeeCode) {
+                        message.textContent =
+                            "Invalid employee QR code. Please scan the correct QR code.";
+                        return;
+                    }
+
+                    message.textContent = "QR code detected! Connecting...";
+
+                    await stopScanner();
+
+                    window.location.href =
+                        "/employee/connect/" + employeeCode;
+
+                }
+            );
+
+            scannerRunning = true;
+
+            document.getElementById("stopButton").style.display = "block";
+
+        } catch (error) {
+
+            message.textContent =
+                "Unable to access camera. Please allow camera permission.";
+
+        }
+    }
+
+    async function stopScanner() {
+
+        if (html5QrCode && scannerRunning) {
+
+            await html5QrCode.stop();
+            scannerRunning = false;
+
+            document.getElementById("stopButton").style.display = "none";
+        }
+    }
+
+</script>
+{% endblock %}

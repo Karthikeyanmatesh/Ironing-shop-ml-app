@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}My customers{% endblock %}
+{% set back_url = "/employee/orders" %}
+{% set back_label = "Back to dashboard" %}
+{% block content %}
+<div class="page-head">
+    <h1>My customers</h1>
+    <p>{{ customers|length }} customer{{ 's' if customers|length != 1 }} connected to you. Customers join by scanning your QR code or entering your employee code.</p>
+</div>
+{% if customers %}
+<div class="table-wrap">
+    <table>
+        <thead><tr><th>Customer</th><th>Phone</th><th>Orders</th><th>Total value</th><th>Last order</th><th>Unpaid</th><th>Connected on</th></tr></thead>
+        <tbody>
+        {% for c in customers %}
+        <tr>
+            <td><strong>{{ c.name }}</strong><br><small style="color:var(--muted)">ID {{ c.customer_id }}</small></td>
+            <td><a href="tel:{{ c.phone }}">{{ c.phone }}</a></td>
+            <td>{{ c.total_orders }}</td>
+            <td>₹{{ "%.2f"|format(c.total_value) }}</td>
+            <td>{{ c.last_order_date or "No orders yet" }}</td>
+            <td>{% if c.unpaid_orders %}<span class="badge pending">{{ c.unpaid_orders }} unpaid</span>{% else %}<span class="badge ok">All paid</span>{% endif %}</td>
+            <td>{{ c.connected_at.strftime('%d %b %Y') if c.connected_at else '—' }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty"><h3>No customers yet</h3><p>Show your QR code from the dashboard, or share your employee code, so customers can connect.</p><a class="btn" href="/employee/orders">Go to dashboard</a></div>
+{% endif %}
+{% endblock %}

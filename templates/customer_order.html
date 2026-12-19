@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Place order{% endblock %}
+{% block page_class %}narrow{% endblock %}
+{% set back_url = "/customer/dashboard" %}
+{% set back_label = "Back to dashboard" %}
+{% block content %}
+<div class="page-head">
+    <h1>Place your order</h1>
+    <p>Choose a service, enter how many of each item, and check the price before you confirm.</p>
+</div>
+
+{% if connected_employee %}
+<div class="card">
+    <div class="card-title">
+        <h3>{{ connected_employee.name }}</h3>
+        <span class="badge ok">Connected · {{ connected_employee.employee_code }}</span>
+    </div>
+    <details>
+        <summary style="cursor:pointer;font-weight:600;color:var(--steam-dark)">View price list</summary>
+        <div class="table-wrap" style="margin-top:12px">
+            <table style="min-width:360px">
+                <thead><tr><th>Clothing</th><th>Service</th><th>Price</th></tr></thead>
+                <tbody>
+                {% for price in prices %}
+                    <tr><td>{{ price.item_name }}</td><td>{{ price.service_type }}</td><td>₹{{ "%.2f"|format(price.price) }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </details>
+</div>
+{% else %}
+<div class="alert">
+    You aren't connected to an employee yet. <a href="/customer/connect-employee"><strong>Connect to a shop</strong></a> before placing an order.
+</div>
+{% endif %}
+
+<form action="/predict-ready-time" method="POST" id="order-form" class="card">
+    <h3>1. Choose a service</h3>
+    <div class="service-pick" role="radiogroup">
+        <div><input type="radio" name="service_type" id="svc-iron" value="Iron" checked><label for="svc-iron">Ironing</label></div>
+        <div><input type="radio" name="service_type" id="svc-wash" value="Wash"><label for="svc-wash">Washing</label></div>
+        <div><input type="radio" name="service_type" id="svc-both" value="Wash+Iron"><label for="svc-both">Wash + Iron</label></div>
+    </div>
+
+    <p class="hint">Washing includes drying, so washed clothes are usually ready in a day or more.</p>
+
+    <h3 style="margin-top:26px">2. Select your clothes</h3>
+    <div class="grid cols-2">
+        {% for key, label in [("shirts","Shirts"),("pants","Pants"),("tshirts","T-shirts"),("sarees","Sarees"),("bedsheets","Bedsheets"),("blankets","Blankets")] %}
+        <div class="item-card">
+            <label for="{{ key }}">{{ label }}</label>
+            <div class="stepper">
+                <button type="button" aria-label="Fewer {{ label }}" data-step="-1" data-target="{{ key }}">−</button>
+                <input type="number" name="{{ key }}" id="{{ key }}" min="0" value="0" required>
+                <button type="button" aria-label="More {{ label }}" data-step="1" data-target="{{ key }}">+</button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <h3 style="margin-top:26px">3. Price estimate</h3>
+    <div style="background:var(--linen);border-radius:var(--radius-sm);padding:6px 16px 12px">
+        <div id="price-details"><p style="color:var(--muted);padding-top:10px;margin:0">Select clothes to see the price.</p></div>
+        <div class="row total"><span>Estimated total</span><span id="total-price">₹0.00</span></div>
+    </div>
+    <p class="hint">The final amount is confirmed when you place the order. You can pay right after.</p>
+    <p id="form-error" class="alert" style="display:none;margin-top:12px" role="alert">Please select at least 2 clothes to place an order.</p>
+
+    {% if connected_employee %}
+        <button type="submit" class="btn block">Place order</button>
+    {% else %}
+        <button type="submit" class="btn block" disabled>Connect to a shop first</button>
+    {% endif %}
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const prices = {{ prices | tojson }};
+const clothingItems = { shirts: "Shirt", pants: "Pant", tshirts: "T-shirt", sarees: "Saree", bedsheets: "Bedsheet", blankets: "Blanket" };
+const priceDetails = document.getElementById("price-details");
+const totalEl = document.getElementById("total-price");
+const errorEl = document.getElementById("form-error");
+
+function selectedService() {
+    return document.querySelector('input[name="service_type"]:checked').value;
+}
+function qty(id) { return Math.max(0, parseInt(document.getElementById(id).value) || 0); }
+
+function calculatePrice() {
+    const service = selectedService();
+    let total = 0, html = "", hasItems = false, missing = false;
+    for (const id in clothingItems) {
+        const q = qty(id);
+        if (q === 0) continue;
+        hasItems = true;
+        const name = clothingItems[id];
+        const rec = prices.find(p => p.item_name === name && p.service_type === service);
+        if (!rec) {
+            missing = true;
+            html += `<div class="row"><span>${name} × ${q}</span><span>Price unavailable</span></div>`;
+            continue;
+        }
+        const unit = Number(rec.price), line = unit * q;
+        total += line;
+        html += `<div class="row"><span>${name} × ${q} <small style="color:var(--muted)">(₹${unit.toFixed(2)} each)</small></span><strong>₹${line.toFixed(2)}</strong></div>`;
+    }
+    priceDetails.innerHTML = hasItems ? html : '<p style="color:var(--muted);padding-top:10px;margin:0">Select clothes to see the price.</p>';
+    totalEl.textContent = "₹" + total.toFixed(2) + (missing ? " (incomplete)" : "");
+}
+
+document.querySelectorAll('input[name="service_type"]').forEach(r => r.addEventListener("change", calculatePrice));
+for (const id in clothingItems) document.getElementById(id).addEventListener("input", calculatePrice);
+document.querySelectorAll(".stepper button").forEach(b => b.addEventListener("click", () => {
+    const input = document.getElementById(b.dataset.target);
+    input.value = Math.max(0, (parseInt(input.value) || 0) + Number(b.dataset.step));
+    calculatePrice();
+}));
+
+document.getElementById("order-form").addEventListener("submit", function (e) {
+    let n = 0;
+    for (const id in clothingItems) n += qty(id);
+    if (n < 2) { e.preventDefault(); errorEl.style.display = "block"; errorEl.scrollIntoView({behavior: "smooth", block: "center"}); }
+});
+calculatePrice();
+</script>
+{% endblock %}

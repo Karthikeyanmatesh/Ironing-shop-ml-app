@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Order placed{% endblock %}
+{% block page_class %}narrow{% endblock %}
+{% set back_url = "/customer/dashboard" %}
+{% set back_label = "Back to dashboard" %}
+{% block content %}
+<div class="alert ok"><strong>Order placed.</strong> Your clothes have been received.</div>
+
+<div class="ticket">
+    <div class="ticket-main">
+        <div class="ticket-top">
+            <h2 style="margin:0">Order summary</h2>
+            <span class="badge info">Received</span>
+        </div>
+        <div class="row"><span>Total clothes</span><strong>{{ total_clothes }}</strong></div>
+        <div class="row"><span>Estimated turnaround</span><strong>
+            {% set days = (predicted_hours // 24)|int %}{% set hrs = (predicted_hours - days * 24)|round(1) %}
+            {% if days %}{{ days }} day{{ 's' if days != 1 }}{% if hrs %} {{ hrs }} hours{% endif %}{% else %}{{ predicted_hours }} hours{% endif %}
+        </strong></div>
+        <div class="row"><span>Estimated ready</span><strong>{{ estimated_ready_time }}</strong></div>
+    </div>
+    <div class="ticket-stub">
+        {% if order_id is defined %}<small>Order</small><div class="ticket-no">#{{ order_id }}</div>{% endif %}
+        <small>Amount</small>
+        <div class="ticket-amount">₹{{ "%.2f"|format(total_cost) }}</div>
+    </div>
+</div>
+
+<div class="btn-row">
+    {% if order_id is defined %}<a class="btn heat" href="/customer/pay/{{ order_id }}">Pay now</a>{% endif %}
+    <a class="btn secondary" href="/my-orders">Track my orders</a>
+    <a class="btn secondary" href="/customer/order">Place another order</a>
+</div>
+<p class="hint">Prefer to pay later? You can pay online from My orders, or pay at the shop when you collect.</p>
+{% endblock %}

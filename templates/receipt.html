@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Receipt #{{ order.order_id }}{% endblock %}
+{% block page_class %}narrow{% endblock %}
+{% set back_url = "/my-orders" %}
+{% set back_label = "Back to my orders" %}
+{% block content %}
+{% if just_paid %}<div class="alert ok"><strong>Payment successful.</strong> Thank you!</div>{% endif %}
+<div class="ticket">
+    <div class="ticket-main">
+        <div class="ticket-top"><h2 style="margin:0">Payment receipt</h2><span class="badge ok">Paid</span></div>
+        <div class="row"><span>Service</span><strong>{{ order.service_type }}</strong></div>
+        <div class="row"><span>Items</span><strong>{{ order.total_clothes }}</strong></div>
+        <div class="row"><span>Method</span><strong>{{ order.payment_method }}</strong></div>
+        <div class="row"><span>Paid on</span><strong>{{ order.paid_at.strftime('%d %b %Y, %I:%M %p') if order.paid_at else '—' }}</strong></div>
+        <div class="row"><span>Transaction ID</span><strong style="word-break:break-all">{{ order.transaction_id or 'Recorded at shop' }}</strong></div>
+    </div>
+    <div class="ticket-stub">
+        <small>Order</small><div class="ticket-no">#{{ order.order_id }}</div>
+        <small>Total paid</small><div class="ticket-amount">₹{{ "%.2f"|format(order.amount) }}</div>
+    </div>
+</div>
+<div class="btn-row"><a class="btn" href="/my-orders">My orders</a><button class="btn secondary" type="button" onclick="window.print()">Print receipt</button></div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_class %}narrow{% endblock %}
+{% block content %}
+<div class="card" style="text-align:center">
+    <div style="font-size:2.4rem">{{ '✅' if kind == 'success' else '⚠️' }}</div>
+    <h1>{{ title }}</h1>
+    <p style="color:var(--muted)">{{ message }}</p>
+    <div class="btn-row" style="justify-content:center">
+        {% for link in links %}
+            <a class="btn {{ 'secondary' if not loop.first }}" href="{{ link.url }}">{{ link.label }}</a>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

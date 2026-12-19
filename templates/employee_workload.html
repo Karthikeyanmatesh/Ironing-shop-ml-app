@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Workload{% endblock %}
+{% set back_url = "/employee/orders" %}
+{% set back_label = "Back to dashboard" %}
+{% block content %}
+<div class="page-head">
+    <h1>Workload overview</h1>
+    <p>Today's numbers and a forecast to help you plan tomorrow.</p>
+</div>
+
+<h2 class="section-label" style="margin-top:0">Today</h2>
+<div class="grid cols-4">
+    <div class="stat"><small>📦 Orders</small><b>{{ stats.total_orders }}</b></div>
+    <div class="stat"><small>👕 Clothes</small><b>{{ stats.total_clothes }}</b></div>
+    <div class="stat {{ 'warn' if stats.pending_orders }}"><small>⏳ Pending</small><b>{{ stats.pending_orders }}</b></div>
+    <div class="stat"><small>💰 Order value</small><b>₹{{ stats.total_revenue }}</b></div>
+</div>
+
+<h2 class="section-label">Forecast</h2>
+<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap">
+    <div>
+        <h3 style="margin-bottom:4px">Tomorrow's predicted workload</h3>
+        <p style="color:var(--muted);margin:0">For {{ tomorrow }}</p>
+    </div>
+    <div style="text-align:center">
+        <div class="big-number">{{ predicted_workload }}</div>
+        <small style="color:var(--muted)">expected orders</small>
+    </div>
+</div>
+<div class="btn-row">
+    <a href="/employee/orders" class="btn">View orders</a>
+    <a href="/employee/manage-prices" class="btn secondary">Manage prices</a>
+</div>
+{% endblock %}

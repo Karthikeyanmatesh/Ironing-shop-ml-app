@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Pay for order #{{ order.order_id }}{% endblock %}
+{% block page_class %}tiny{% endblock %}
+{% set back_url = "/my-orders" %}
+{% set back_label = "Back to my orders" %}
+{% block content %}
+<div class="card">
+    <h1>Pay for order #{{ order.order_id }}</h1>
+    <div class="row"><span>{{ order.service_type }} · {{ order.total_clothes }} items</span><span></span></div>
+    <div class="row total"><span>Amount due</span><span>₹{{ "%.2f"|format(order.amount) }}</span></div>
+
+    {% if demo_mode %}
+    <div class="demo-note" style="margin-top:14px"><strong>Demo mode.</strong> Online payments are simulated and no money moves. A real payment gateway can be connected later.</div>
+    {% endif %}
+
+    <form method="POST" action="/customer/pay/{{ order.order_id }}" style="margin-top:14px">
+        <h3>Choose how to pay</h3>
+        <div class="pay-options">
+            <div class="pay-option"><input type="radio" name="payment_method" id="m-upi" value="UPI" checked>
+                <label for="m-upi"><span class="ico">📱</span><span>UPI<small>Pay online with any UPI app</small></span></label></div>
+            <div class="pay-option"><input type="radio" name="payment_method" id="m-card" value="Card">
+                <label for="m-card"><span class="ico">💳</span><span>Card<small>Debit or credit card</small></span></label></div>
+            <div class="pay-option"><input type="radio" name="payment_method" id="m-cash" value="Cash">
+                <label for="m-cash"><span class="ico">💵</span><span>Cash at the shop<small>Pay when you collect your clothes</small></span></label></div>
+        </div>
+        <button type="submit" class="btn heat block">Continue</button>
+    </form>
+</div>
+{% endblock %}

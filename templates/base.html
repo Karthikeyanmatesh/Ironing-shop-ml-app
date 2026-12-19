@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Iron Shop{% endblock %} · Iron Shop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+{% set is_customer = session.get('customer_id') %}
+{% set is_employee = session.get('employee_id') %}
+{% set path = request.path %}
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="{% if is_customer %}/customer/dashboard{% elif is_employee %}/employee/orders{% else %}/{% endif %}">Iron<span>Shop</span></a>
+
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" onclick="toggleNav(this)">Menu</button>
+
+        <nav class="nav" id="main-nav" aria-label="Main">
+        {% if is_customer %}
+            <a href="/customer/dashboard" class="{{ 'active' if path == '/customer/dashboard' }}">Dashboard</a>
+            <a href="/customer/order" class="{{ 'active' if path == '/customer/order' }}">Place order</a>
+            <a href="/my-orders" class="{{ 'active' if path == '/my-orders' or path.startswith('/customer/pay') or path.startswith('/customer/receipt') }}">My orders</a>
+            <a href="/customer/connect-employee" class="{{ 'active' if path.startswith('/customer/connect') or path.startswith('/employee/connect') }}">Connect employee</a>
+            <a href="/customer/logout" class="nav-logout">Log out</a>
+        {% elif is_employee %}
+            <a href="/employee/orders" class="{{ 'active' if path == '/employee/orders' }}">Dashboard</a>
+            <a href="/employee/orders#orders">Orders</a>
+            <a href="/employee/customers" class="{{ 'active' if path == '/employee/customers' }}">Customers</a>
+            <a href="/employee/workload" class="{{ 'active' if path == '/employee/workload' }}">Workload</a>
+            <a href="/employee/manage-prices" class="{{ 'active' if path == '/employee/manage-prices' }}">Prices</a>
+            <a href="/employee/logout" class="nav-logout">Log out</a>
+        {% else %}
+            <a href="/" class="{{ 'active' if path == '/' }}">Home</a>
+            <a href="/customer/login" class="{{ 'active' if path.startswith('/customer/') }}">Customer</a>
+            <a href="/employee/login" class="{{ 'active' if path.startswith('/employee/') }}">Employee</a>
+        {% endif %}
+        </nav>
+    </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-wrap" role="status">
+        {% for category, message in messages %}
+            <div class="flash {{ 'error' if category == 'error' }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+{% endwith %}
+
+<main class="page {% block page_class %}{% endblock %}">
+    {% if back_url is defined %}
+        <a class="back-link" href="{{ back_url }}">&larr; {{ back_label or 'Back' }}</a>
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">Iron Shop · Smart laundry management</footer>
+
+<script>
+function toggleNav(btn) {
+    var nav = document.getElementById('main-nav');
+    var open = nav.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open);
+}
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

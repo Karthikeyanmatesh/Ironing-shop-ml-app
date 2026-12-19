@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Employee dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>Hello, {{ employee.name.split(' ')[0] }}</h1>
+    <p>Here is how the shop is doing today.</p>
+</div>
+
+<div class="grid cols-4">
+    <div class="stat"><small>Today's orders</small><b>{{ dashboard_stats.todays_orders }}</b></div>
+    <div class="stat {{ 'warn' if dashboard_stats.pending_orders }}"><small>Pending orders</small><b>{{ dashboard_stats.pending_orders }}</b></div>
+    <div class="stat"><small>Completed</small><b>{{ dashboard_stats.completed_orders }}</b></div>
+    <div class="stat"><small>All orders</small><b>{{ dashboard_stats.total_orders }}</b></div>
+    <div class="stat"><small>Today's revenue</small><b>₹{{ "%.2f"|format(dashboard_stats.todays_revenue) }}</b></div>
+    <div class="stat"><small>Total revenue</small><b>₹{{ "%.2f"|format(dashboard_stats.total_revenue) }}</b></div>
+    <div class="stat {{ 'warn' if dashboard_stats.pending_payments }}"><small>Unpaid orders</small><b>{{ dashboard_stats.pending_payments }}</b></div>
+</div>
+
+<div class="grid cols-4" style="margin-top:22px">
+    <a href="/employee/workload" class="action-tile"><div class="ico">📊</div><h3>Workload forecast</h3><p>See tomorrow's predicted workload.</p></a>
+    <a href="/employee/customers" class="action-tile"><div class="ico">👥</div><h3>My customers</h3><p>See who is connected and their orders.</p></a>
+    <a href="/employee/manage-prices" class="action-tile"><div class="ico">💰</div><h3>Manage prices</h3><p>Update your ironing and washing rates.</p></a>
+    <a href="#orders" class="action-tile"><div class="ico">📦</div><h3>Incoming orders</h3><p>Update status and record payments.</p></a>
+</div>
+
+<h2 class="section-label" id="orders">Incoming orders</h2>
+{% if orders %}
+<div class="table-wrap">
+    <table>
+        <thead><tr>
+            <th>Order</th><th>Customer</th><th>Service</th><th>Items</th><th>Amount</th><th>Ready by</th><th>Status</th><th>Update status</th><th>Payment</th>
+        </tr></thead>
+        <tbody>
+        {% for order in orders %}
+        <tr>
+            <td><strong>#{{ order.order_id }}</strong><br><small style="color:var(--muted)">{{ order.order_date }}</small></td>
+            <td><strong>{{ order.customer_name or "Customer #" ~ order.customer_id }}</strong><br><small style="color:var(--muted)">{{ order.customer_phone or "" }}</small></td>
+            <td>{{ order.service_type }}</td>
+            <td>{{ order.total_clothes }}</td>
+            <td>{% if order.total_cost is not none %}₹{{ "%.2f"|format(order.total_cost) }}{% else %}—{% endif %}</td>
+            <td>{{ order.estimated_ready_time.strftime("%d %b, %I:%M %p") if order.estimated_ready_time else "—" }}</td>
+            <td><span class="badge {{ 'ok' if order.order_status == 'Completed' else 'info' }}">{{ order.order_status }}</span></td>
+            <td>
+                <form action="/employee/update-status/{{ order.order_id }}" method="POST">
+                    <select name="order_status" aria-label="Order status" required>
+                        {% for s in ["Received", "Processing", "Completed"] %}
+                        <option value="{{ s }}" {{ 'selected' if order.order_status == s }}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn small">Update</button>
+                </form>
+            </td>
+            <td>
+                {% if order.payment_status == "Paid" %}
+                    <span class="badge ok">Paid</span> <small>{{ order.payment_method }}</small>
+                {% elif order.order_status == "Completed" %}
+                    <form action="/employee/update-payment/{{ order.order_id }}" method="POST">
+                        <select name="payment_method" aria-label="Payment method" required>
+                            <option value="">Method</option>
+                            {% for m in ["Cash", "UPI", "Card"] %}
+                            <option value="{{ m }}" {{ 'selected' if order.payment_method == m }}>{{ m }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn small heat">Mark paid</button>
+                    </form>
+                {% else %}
+                    <span class="badge pending">Unpaid</span>
+                    {% if order.payment_method %}<small>Chose {{ order.payment_method }}</small>{% endif %}
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty"><h3>No orders yet</h3><p>Share your QR code or employee code so customers can connect and order.</p></div>
+{% endif %}
+
+<h2 class="section-label">My profile</h2>
+<div class="card">
+    <div class="grid cols-4">
+        <div class="kv"><small>Name</small><strong>{{ employee.name }}</strong></div>
+        <div class="kv"><small>Mobile</small><strong>{{ employee.phone }}</strong></div>
+        <div class="kv"><small>Email</small><strong>{{ employee.email or "Not provided" }}</strong></div>
+        <div class="kv"><small>Employee code</small><strong>{{ employee.employee_code }}</strong></div>
+    </div>
+    <div style="margin-top:16px">
+        <button type="button" class="btn secondary small" onclick="toggleQR()" aria-expanded="false" id="qr-btn"><span id="qr-button-text">Show QR code</span></button>
+        <div id="qr-container" style="display:none;margin-top:14px">
+            {% if employee.qr_code %}
+                <img class="qr-img" src="{{ url_for('static', filename=employee.qr_code.replace('static/', '')) }}" alt="Employee QR code">
+                <p class="hint">Customers scan this to connect to you.</p>
+            {% else %}
+                <p class="hint">QR code not available.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function toggleQR() {
+    var box = document.getElementById("qr-container");
+    var txt = document.getElementById("qr-button-text");
+    var show = box.style.display === "none";
+    box.style.display = show ? "block" : "none";
+    txt.textContent = show ? "Hide QR code" : "Show QR code";
+    document.getElementById("qr-btn").setAttribute("aria-expanded", show);
+}
+</script>
+{% endblock %}

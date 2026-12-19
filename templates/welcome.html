@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<section class="hero">
+    <h1>Crisp clothes, tracked from drop-off to pickup.</h1>
+    <p>Place ironing and washing orders, see when they will be ready, and pay when it suits you.</p>
+</section>
+<div class="grid cols-2">
+    <div class="card role-card">
+        <div class="ico">🧺</div>
+        <h2>I'm a customer</h2>
+        <p style="color:var(--muted)">Order, track your clothes, check prices and pay.</p>
+        <div class="btn-row">
+            <a href="/customer/login" class="btn">Log in</a>
+            <a href="/customer/register" class="btn secondary">Create account</a>
+        </div>
+    </div>
+    <div class="card role-card">
+        <div class="ico">👔</div>
+        <h2>I run the shop</h2>
+        <p style="color:var(--muted)">Manage orders, set prices and plan tomorrow's workload.</p>
+        <div class="btn-row">
+            <a href="/employee/login" class="btn">Log in</a>
+            <a href="/employee/register" class="btn secondary">Register shop</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
