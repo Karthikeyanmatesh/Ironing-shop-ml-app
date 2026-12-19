@@ -99,19 +99,19 @@ Employee opens the workload page
 
 ### Customer
 
-![Welcome page](screenshots/welcome_page.png)
+![Welcome page](Screenshots/welcome_page.png)
 
-![Customer login](screenshots/custlogin_page.png)
+![Customer login](Screenshots/custlogin_page.png)
 
-![Customer dashboard](screenshots/custdashboard.png)
+![Customer dashboard](Screenshots/custdashboard.png)
 
-![Connect to a shop](screenshots/connection.png)
+![Connect to a shop](Screenshots/connection.png)
 
-![Place an order](screenshots/orderpage.png)
+![Place an order](Screenshots/orderpage.png)
 
-![Estimated ready time from the Random Forest model](screenshots/readytime_estimation.png)
+![Estimated ready time from the Random Forest model](Screenshots/readytime_estimation.png)
 
-![My orders](screenshots/myorder.png)
+![My orders](Screenshots/myorder.png)
 
 ### Employee
 
