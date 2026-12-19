@@ -1,8 +1,9 @@
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-#Load tha data
-df=pd.read_csv("D:\Projects\Ironing shop app\Estimation of Ready time\data\ironing_shop_dataset_v3_augmented (1).csv")
+from pathlib import Path
+DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "ironing_shop_dataset_v3_augmented (1).csv"
+df = pd.read_csv(DATA_PATH)
 
 #Here we need to convert the Service type and Day of Week ,categorical into a numerical by One-Hot Encoding
 df=pd.get_dummies(df,columns=['Service_type','Day_of_Week'])
